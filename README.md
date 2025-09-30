@@ -7,7 +7,7 @@
 
 ## 🚀 Tecnologias
 
-- **Frontend:** React + Styled Components  
+- **Frontend:** NextJS + TailwindCSS
 - **Backend:** Node.js + Express  
 - **Banco de Dados:** MySQL com Sequelize  
 - **Autenticação:** JWT (JSON Web Tokens)  
