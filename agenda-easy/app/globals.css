@@ -1,0 +1,161 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* Mantenho as fontes se você estiver usando Geist, se não estiver, pode remover */
+  /* --font-sans: var(--font-geist-sans); 
+  --font-mono: var(--font-geist-mono); */
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* CLARO (Base limpa com Roxo suave) */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.05 270);
+  /* Quase preto, levemente roxo */
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.5 0.15 270);
+  /* Roxo */
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.95 0.01 270);
+  --secondary-foreground: oklch(0.3 0.1 270);
+  --muted: oklch(0.95 0.01 270);
+  --muted-foreground: oklch(0.6 0.05 270);
+  --accent: oklch(0.95 0.01 270);
+  --accent-foreground: var(--primary);
+
+  --destructive: oklch(0.5 0.15 20);
+  --border: oklch(0.9 0.01 270);
+  --input: var(--border);
+  --ring: var(--primary);
+
+  /* Variáveis de Sidebar e Chart (Mantendo o Roxo Claro) */
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  --chart-1: oklch(0.5 0.15 270);
+  /* Roxo */
+  --chart-2: oklch(0.6 0.1 180);
+  /* Ciano */
+  --chart-3: oklch(0.55 0.12 60);
+  /* Amarelo */
+  --chart-4: oklch(0.65 0.1 100);
+  /* Verde */
+  --chart-5: oklch(0.5 0.15 0);
+  /* Vermelho */
+}
+
+.dark {
+  /* ESCURO (Deep Purple/SaaS Moderno) */
+  --background: oklch(0.15 0.05 270);
+  /* Base Escura - Fundo de tela */
+  --foreground: oklch(0.95 0 0);
+  /* Texto claro */
+
+  --card: oklch(0.25 0.05 270);
+  /* Cards ligeiramente mais claros que o fundo */
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.6 0.25 285);
+  /* Roxo Vibrante (Neon) */
+  --primary-foreground: oklch(0.98 0 0);
+
+  --secondary: oklch(0.35 0.05 270);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.7 0.05 270);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+
+  --destructive: oklch(0.7 0.2 20);
+  --border: oklch(0.35 0.05 270);
+  --input: var(--secondary);
+  --ring: var(--primary);
+
+  /* Variáveis de Sidebar e Chart (Mantendo o Roxo Escuro) */
+  --sidebar: oklch(0.2 0.05 270);
+  /* Sidebar um pouco mais escura que o Card */
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.3 0.05 270);
+  --sidebar-ring: var(--primary);
+
+  --chart-1: oklch(0.6 0.25 285);
+  /* Roxo (Primário) */
+  --chart-2: oklch(0.7 0.1 180);
+  /* Ciano */
+  --chart-3: oklch(0.7 0.1 60);
+  /* Amarelo */
+  --chart-4: oklch(0.7 0.1 100);
+  /* Verde */
+  --chart-5: oklch(0.6 0.2 0);
+  /* Vermelho */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
