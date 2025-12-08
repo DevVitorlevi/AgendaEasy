@@ -1,16 +1,13 @@
-// src/app/(auth)/login/page.tsx
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { LoginData } from '@/lib/types';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 // Esquema de Validação Zod para Login
@@ -34,10 +31,18 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginFormValues) => {
     try {
-      await login(data as LoginData); // Chama a função login do contexto
-    } catch (error) {
-      // Erro já tratado e exibido via toast no api.ts, apenas impedimos a propagação
-      console.error('Erro de login capturado no frontend:', error);
+      console.log('🔐 Dados do formulário (antes de enviar):', data);
+
+      // Mapear os campos do PT para EN que o backend aceita
+      await login({
+        email: data.email,
+        password: data.senha  // 'senha' -> 'password'
+      });
+
+      // O redirecionamento e toast de sucesso estão no AuthContext.tsx
+    } catch (error: any) {
+      // Erro já tratado no AuthContext
+      console.error('❌ Erro de login:', error);
     }
   };
 

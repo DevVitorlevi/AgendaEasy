@@ -1,3 +1,5 @@
+// lib/types.ts
+
 export interface User {
   id: number;
   nome: string;
@@ -7,9 +9,13 @@ export interface User {
   updatedAt?: string;
 }
 
+// LoginData aceita tanto PT quanto EN
 export interface LoginData {
   email: string;
-  password: string;
+  // Campos em português (do formulário)
+  senha?: string;
+  // Campos em inglês (do backend)
+  password?: string;
 }
 
 // RegisterData agora aceita tanto PT quanto EN
@@ -37,7 +43,7 @@ export interface Servico {
   nome: string;
   descricao: string;
   preco: number;
-  duracao: number;
+  duracao: number; // em minutos
   imagem?: string;
   ativo: boolean;
   createdAt?: string;

@@ -88,7 +88,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       console.log('🔐 Tentando login com:', { email: data.email });
 
-      const response = await api.post<AuthResponse>('/auth/login', data);
+      // Mapear campos PT -> EN para o backend
+      const payload = {
+        email: data.email,
+        password: data.password || data.senha  // Aceita 'password' ou 'senha'
+      };
+
+      console.log('📤 Payload enviado para API:', payload);
+
+      const response = await api.post<AuthResponse>('/auth/login', payload);
 
       console.log('✅ Login bem-sucedido:', response.data);
 
@@ -106,6 +114,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           status: error.response.status,
           data: error.response.data
         });
+
+        // Exibir mensagem de erro específica do backend
+        const errorMessage = error.response.data?.message ||
+          error.response.data?.error ||
+          'Erro ao fazer login';
+        toast.error(errorMessage);
+      } else if (error.request) {
+        toast.error('Servidor não respondeu. Verifique se o backend está rodando.');
+      } else {
+        toast.error('Erro ao processar requisição');
       }
 
       throw error;
@@ -120,15 +138,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       console.log('📝 Dados recebidos no register (AuthContext):', data);
 
-      // Enviar em PORTUGUÊS para o backend
+      // CORREÇÃO: Mapear campos PT -> EN para o backend
       const payload = {
-        nome: data.name || data.nome,           // Converte para 'nome'
+        name: data.name || data.nome,      // Aceita 'name' ou 'nome'
         email: data.email,
-        senha: data.password || data.senha,     // Converte para 'senha'
-        tipo: data.tipo || 'cliente'
+        password: data.password || data.senha, // Aceita 'password' ou 'senha'
+        tipo: data.tipo || 'cliente'       // Usa o tipo fornecido ou default 'cliente'
       };
 
-      console.log('📤 Payload enviado para API (em PT):', payload);
+      console.log('📤 Payload enviado para API:', payload);
 
       const response = await api.post<AuthResponse>('/auth/register', payload);
 
@@ -146,6 +164,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           data: error.response.data
         });
 
+        // Exibir mensagem de erro específica do backend
         const errorMessage = error.response.data?.message ||
           error.response.data?.error ||
           'Erro ao criar conta';
