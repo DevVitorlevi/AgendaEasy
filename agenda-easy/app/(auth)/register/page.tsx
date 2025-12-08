@@ -15,13 +15,7 @@ const registerSchema = z.object({
   nome: z.string().min(3, { message: "O nome deve ter no mínimo 3 caracteres." }),
   email: z.string().email({ message: "E-mail inválido." }),
   senha: z.string().min(6, { message: "A senha deve ter no mínimo 6 caracteres." }),
-  // Confirmar senha (opcional, mas recomendado para UX)
-  confirmarSenha: z.string(),
-}).refine((data) => data.senha === data.confirmarSenha, {
-  // Regra de refino: as senhas devem ser iguais
-  message: "As senhas não coincidem.",
-  path: ["confirmarSenha"], // Coloca o erro no campo de confirmação
-});
+})
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
@@ -34,19 +28,25 @@ export default function RegisterPage() {
       nome: '',
       email: '',
       senha: '',
-      confirmarSenha: '',
     },
   });
 
   const onSubmit = async (data: RegisterFormValues) => {
     try {
-      // Chamamos a função register do contexto, que já define o tipo como 'cliente'
-      await register({ nome: data.nome, email: data.email, senha: data.senha, tipo: 'cliente' });
+      console.log('📤 Dados do formulário (antes de enviar):', data);
+
+      // Mapear os campos do PT para EN que o backend espera
+      await register({
+        name: data.nome,      // 'nome' -> 'name'
+        email: data.email,
+        password: data.senha, // 'senha' -> 'password'
+        tipo: 'cliente'
+      });
 
       // O redirecionamento e toast de sucesso estão no AuthContext.tsx
-    } catch (error) {
-      // Erro já tratado e exibido via toast no api.ts
-      console.error('Erro de registro capturado no frontend:', error);
+    } catch (error: any) {
+      // Erro já tratado no AuthContext
+      console.error('❌ Erro de registro:', error);
     }
   };
 
@@ -106,22 +106,6 @@ export default function RegisterPage() {
                 </FormItem>
               )}
             />
-
-            {/* Campo Confirmar Senha */}
-            <FormField
-              control={form.control}
-              name="confirmarSenha"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Confirmar Senha</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="Repita a senha" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
             <Button type="submit" className="w-full" disabled={isLoading || form.formState.isSubmitting}>
               {isLoading || form.formState.isSubmitting ? 'Registrando...' : 'Criar Conta'}
             </Button>
