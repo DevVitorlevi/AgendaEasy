@@ -1,26 +1,35 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
 
-const AuditLog = sequelize.define('AuditLog', {
-  id: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    autoIncrement: true,
-  },
-  userId: { // quem fez a ação
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-  action: { // tipo de ação: 'cancelou reserva', 'aprovou reserva', etc
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  details: { // texto livre com detalhes da ação
-    type: DataTypes.TEXT,
+'use strict';
+const { Model } = require('sequelize');
+
+module.exports = (sequelize, DataTypes) => {
+  class AuditLog extends Model {
+    static associate(models) {
+    }
   }
-}, {
-  tableName: 'audit_logs',
-  timestamps: true,
-});
 
-module.exports = AuditLog;
+  AuditLog.init({
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    acao: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    detalhes: {
+      type: DataTypes.TEXT,
+    }
+  }, {
+    sequelize,
+    tableName: 'audit_logs',
+    timestamps: true,
+  });
+
+  return AuditLog;
+};
