@@ -1,61 +1,58 @@
-
-// Tipo simplificado do Usuário retornado no Token/Login
-export type User = {
+export interface User {
   id: number;
   nome: string;
   email: string;
   tipo: 'cliente' | 'admin';
-};
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-// Dados de Login e Registro
-export type AuthResponse = {
+export interface LoginData {
+  email: string;
+  password: string;
+}
+
+// RegisterData agora aceita tanto PT quanto EN
+export interface RegisterData {
+  // Campos em português (do formulário)
+  nome?: string;
+  senha?: string;
+
+  // Campos em inglês (do backend)
+  name?: string;
+  password?: string;
+
+  // Campos obrigatórios
+  email: string;
+  tipo?: 'cliente' | 'admin';
+}
+
+export interface AuthResponse {
   token: string;
   user: User;
-};
+}
 
-// Modelo de Serviço
-export type Service = {
+export interface Servico {
   id: number;
   nome: string;
   descricao: string;
-  duracao: number; // em minutos
   preco: number;
-  profissionalId: number;
-  profissional: {
-    id: number;
-    nome: string;
-  };
-};
+  duracao: number;
+  imagem?: string;
+  ativo: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-// Modelo de Horário
-export type Schedule = {
+export interface Agendamento {
   id: number;
-  data: string; // Ex: "2025-12-30"
-  hora: string; // Ex: "10:00:00"
-  status: 'disponível' | 'reservado';
-  serviceId: number;
-  service: Service;
-};
-
-// Modelo de Reserva
-export type Reservation = {
-  id: number;
-  status: 'pendente' | 'aprovada' | 'cancelada';
-  motivoRecusa: string | null;
-  userId: number;
-  scheduleId: number;
-  cliente: User;
-  schedule: Schedule;
-};
-
-// Dados de formulário para Login
-export type LoginData = {
-  email: string;
-  senha: string;
-};
-
-// Dados de formulário para Registro
-export type RegisterData = LoginData & {
-  nome: string;
-  tipo: 'cliente' | 'admin'; // Embora o cliente só use 'cliente'
-};
+  clienteId: number;
+  servicoId: number;
+  dataHora: string;
+  status: 'pendente' | 'confirmado' | 'cancelado' | 'concluido';
+  observacoes?: string;
+  cliente?: User;
+  servico?: Servico;
+  createdAt?: string;
+  updatedAt?: string;
+}
