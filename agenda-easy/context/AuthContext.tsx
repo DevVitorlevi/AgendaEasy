@@ -7,7 +7,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { toast } from 'sonner';
 
 // Definição da Interface do Contexto
-
 interface AuthContextType {
   user: User | null;
   token: string | null;
@@ -22,7 +21,6 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 //Provider do Contexto
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -84,22 +82,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(false);
   }, [logout, router]);
 
-
   // Função de Login
   const login = async (data: LoginData) => {
     setIsLoading(true);
     try {
+      console.log('🔐 Tentando login com:', { email: data.email });
+
       const response = await api.post<AuthResponse>('/auth/login', data);
+
+      console.log('✅ Login bem-sucedido:', response.data);
+
       saveAuthData(response.data.token, response.data.user);
 
       // Redirecionamento após o login
       const path = response.data.user.tipo === 'admin' ? '/admin/dashboard' : '/agenda';
       router.push(path);
 
-    } catch (error) {
-      // O interceptor do api.ts já exibe o toast de erro.
-      console.error(error);
-      throw error; // Propaga o erro para o formulário
+    } catch (error: any) {
+      console.error('❌ Erro no login:', error);
+
+      if (error.response) {
+        console.error('📥 Resposta do servidor:', {
+          status: error.response.status,
+          data: error.response.data
+        });
+      }
+
+      throw error;
     } finally {
       setIsLoading(false);
     }
@@ -109,15 +118,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (data: RegisterData) => {
     setIsLoading(true);
     try {
-      // Nota: Para o cliente, o tipo deve ser 'cliente'. 
-      // O campo 'tipo' no registro é útil se você quiser permitir que o próprio admin se registre.
-      const response = await api.post<AuthResponse>('/auth/register', { ...data, tipo: 'cliente' });
+      console.log('📝 Dados recebidos no register (AuthContext):', data);
+
+      // Enviar em PORTUGUÊS para o backend
+      const payload = {
+        nome: data.name || data.nome,           // Converte para 'nome'
+        email: data.email,
+        senha: data.password || data.senha,     // Converte para 'senha'
+        tipo: data.tipo || 'cliente'
+      };
+
+      console.log('📤 Payload enviado para API (em PT):', payload);
+
+      const response = await api.post<AuthResponse>('/auth/register', payload);
+
+      console.log('✅ Registro bem-sucedido:', response.data);
+
       saveAuthData(response.data.token, response.data.user);
       router.push('/agenda');
 
-    } catch (error) {
-      // O interceptor do api.ts já exibe o toast de erro.
-      console.error(error);
+    } catch (error: any) {
+      console.error('❌ Erro no registro:', error);
+
+      if (error.response) {
+        console.error('📥 Resposta do servidor:', {
+          status: error.response.status,
+          data: error.response.data
+        });
+
+        const errorMessage = error.response.data?.message ||
+          error.response.data?.error ||
+          'Erro ao criar conta';
+        toast.error(errorMessage);
+      } else if (error.request) {
+        console.error('📡 Nenhuma resposta recebida:', error.request);
+        toast.error('Servidor não respondeu. Verifique se o backend está rodando.');
+      } else {
+        console.error('⚠️ Erro na configuração:', error.message);
+        toast.error('Erro ao processar requisição');
+      }
+
       throw error;
     } finally {
       setIsLoading(false);
@@ -140,7 +180,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 };
 
 //  Custom Hook (useAuth)
-
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
