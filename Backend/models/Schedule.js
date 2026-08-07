@@ -1,3 +1,29 @@
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     Schedule:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         data:
+ *           type: string
+ *           format: date
+ *           example: 2026-08-20
+ *         hora:
+ *           type: string
+ *           example: "14:30"
+ *         status:
+ *           type: string
+ *           enum: [disponível, reservado]
+ *           example: disponível
+ *         serviceId:
+ *           type: integer
+ *           description: ID do serviço ao qual este horário está vinculado
+ *           example: 1
+ */
 module.exports = (sequelize, DataTypes) => {
   const Schedule = sequelize.define('Schedule', {
     data: {
