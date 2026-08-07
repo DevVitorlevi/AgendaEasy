@@ -1,6 +1,5 @@
 const { Schedule, Service, User } = require('../models');
 
-// Admin cria um novo horário vinculado a um serviço
 exports.createSchedule = async (req, res) => {
   const { data, hora, serviceId } = req.body;
 
@@ -17,7 +16,6 @@ exports.createSchedule = async (req, res) => {
   }
 };
 
-// Cliente lista horários disponíveis com detalhes do serviço e profissional
 exports.getAvailableSchedules = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -53,7 +51,6 @@ exports.getAvailableSchedules = async (req, res) => {
 };
 
 
-// Admin remove horário
 exports.deleteSchedule = async (req, res) => {
   try {
     const { id } = req.params;
