@@ -1,5 +1,4 @@
-const Service = require("../models/Service");
-const User = require("../models/User");
+const { Service, User } = require("../models");
 
 exports.createService = async (req, res) => {
   try {
