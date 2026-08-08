@@ -15,10 +15,9 @@ const allowRoles = require("../middlewares/roleMiddleware");
  * @swagger
  * /schedules:
  *   get:
- *     summary: Lista horários disponíveis (paginado)
+ *     summary: Lista horários disponíveis (paginado, público)
  *     tags: [Schedules]
- *     security:
- *       - bearerAuth: []
+ *     security: []
  *     parameters:
  *       - in: query
  *         name: page
@@ -54,7 +53,7 @@ const allowRoles = require("../middlewares/roleMiddleware");
  *                   items:
  *                     $ref: '#/components/schemas/Schedule'
  */
-router.get("/", auth, scheduleController.getAvailableSchedules);
+router.get("/", scheduleController.getAvailableSchedules);
 
 /**
  * @swagger
