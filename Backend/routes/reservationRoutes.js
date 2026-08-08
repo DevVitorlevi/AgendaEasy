@@ -8,17 +8,15 @@ const allowRoles = require("../middlewares/roleMiddleware");
  * @swagger
  * tags:
  *   name: Reservations
- *   description: Reservas de horários feitas pelos clientes
+ *   description: Reservas de horários feitas pelos clientes (sem necessidade de login)
  */
 
 /**
  * @swagger
  * /reservations:
  *   post:
- *     summary: Cliente cria uma nova reserva
+ *     summary: Cliente cria uma nova reserva (público, sem autenticação)
  *     tags: [Reservations]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -33,42 +31,87 @@ const allowRoles = require("../middlewares/roleMiddleware");
  *             schema:
  *               $ref: '#/components/schemas/Reservation'
  *       400:
- *         description: Horário indisponível ou já reservado pelo cliente
+ *         description: Horário indisponível ou dados inválidos
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post(
-  "/",
-  auth,
-  allowRoles("cliente"),
-  reservationController.createReservation,
-);
+router.post("/", reservationController.createReservation);
 
 /**
  * @swagger
- * /reservations/minhas-reservas:
+ * /reservations/token/{cancelToken}:
  *   get:
- *     summary: Cliente lista suas próprias reservas
+ *     summary: Consulta uma reserva pelo token de cancelamento (público)
  *     tags: [Reservations]
- *     security:
- *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: cancelToken
+ *         required: true
+ *         schema:
+ *           type: string
  *     responses:
  *       200:
- *         description: Lista de reservas do cliente autenticado
+ *         description: Detalhes da reserva
  *         content:
  *           application/json:
  *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/Reservation'
+ *               $ref: '#/components/schemas/Reservation'
+ *       404:
+ *         description: Reserva não encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-router.get(
-  "/minhas-reservas",
-  auth,
-  allowRoles("cliente"),
-  reservationController.getMyReservations,
+router.get("/token/:cancelToken", reservationController.getReservationByToken);
+
+/**
+ * @swagger
+ * /reservations/token/{cancelToken}:
+ *   put:
+ *     summary: Cliente cancela a própria reserva pelo token (público)
+ *     tags: [Reservations]
+ *     parameters:
+ *       - in: path
+ *         name: cancelToken
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [cancelada]
+ *     responses:
+ *       200:
+ *         description: Reserva cancelada com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Reservation'
+ *       400:
+ *         description: Operação não permitida por este link
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Reserva não encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.put(
+  "/token/:cancelToken",
+  reservationController.updateReservationByToken,
 );
 
 /**
@@ -85,13 +128,11 @@ router.get(
  *         schema:
  *           type: integer
  *           default: 1
- *         description: Número da página
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
  *           default: 10
- *         description: Itens por página
  *     responses:
  *       200:
  *         description: Lista paginada de reservas
@@ -131,7 +172,7 @@ router.get(
  * @swagger
  * /reservations/{id}:
  *   put:
- *     summary: Atualiza o status de uma reserva (cliente cancela a própria; admin aprova ou cancela qualquer uma)
+ *     summary: Admin aprova ou cancela uma reserva
  *     tags: [Reservations]
  *     security:
  *       - bearerAuth: []
@@ -156,7 +197,7 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/Reservation'
  *       403:
- *         description: Usuário não autorizado a alterar esta reserva
+ *         description: Usuário não autorizado
  *         content:
  *           application/json:
  *             schema:
