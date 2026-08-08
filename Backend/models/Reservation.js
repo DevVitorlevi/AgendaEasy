@@ -17,10 +17,18 @@
  *           nullable: true
  *           description: Preenchido apenas quando status é "cancelada"
  *           example: null
- *         userId:
- *           type: integer
- *           description: ID do cliente que fez a reserva
- *           example: 3
+ *         clienteNome:
+ *           type: string
+ *           description: Nome informado pelo cliente ao reservar
+ *           example: João Silva
+ *         clienteEmail:
+ *           type: string
+ *           description: E-mail informado pelo cliente ao reservar
+ *           example: joao@email.com
+ *         cancelToken:
+ *           type: string
+ *           description: Token único usado pelo cliente para consultar/cancelar a reserva sem login
+ *           example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
  *         scheduleId:
  *           type: integer
  *           description: ID do horário reservado
@@ -43,6 +51,23 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      clienteNome: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      clienteEmail: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        validate: {
+          isEmail: true,
+        },
+      },
+      cancelToken: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        allowNull: false,
+        unique: true,
+      },
     },
     {
       tableName: "reservations",
@@ -51,7 +76,6 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   Reservation.associate = (models) => {
-    Reservation.belongsTo(models.User, { foreignKey: "userId", as: "cliente" });
     Reservation.belongsTo(models.Schedule, { foreignKey: "scheduleId" });
   };
 
