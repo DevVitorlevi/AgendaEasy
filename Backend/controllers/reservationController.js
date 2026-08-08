@@ -1,11 +1,13 @@
-const { Schedule, Reservation, User, Service } = require("../models");
-const AuditLog = require("../models/AuditLog");
+const { Schedule, Reservation, User, Service, AuditLog } = require("../models");
+const { sendReservationConfirmationEmail } = require("../lib/mailer");
 
 exports.createReservation = async (req, res) => {
-  const { scheduleId } = req.body;
+  const { scheduleId, clienteNome, clienteEmail } = req.body;
 
-  if (!scheduleId) {
-    return res.status(400).json({ message: "scheduleId é obrigatório" });
+  if (!scheduleId || !clienteNome || !clienteEmail) {
+    return res.status(400).json({
+      message: "scheduleId, clienteNome e clienteEmail são obrigatórios",
+    });
   }
 
   try {
@@ -18,7 +20,7 @@ exports.createReservation = async (req, res) => {
     }
 
     const existing = await Reservation.findOne({
-      where: { userId: req.user.id },
+      where: { clienteEmail },
       include: [
         {
           model: Schedule,
@@ -32,25 +34,38 @@ exports.createReservation = async (req, res) => {
     });
 
     if (existing) {
-      return res
-        .status(400)
-        .json({
-          message: "Você já tem uma reserva para esse serviço, dia e horário.",
-        });
+      return res.status(400).json({
+        message: "Você já tem uma reserva para esse serviço, dia e horário.",
+      });
     }
 
     const reserva = await Reservation.create({
-      userId: req.user.id,
+      clienteNome,
+      clienteEmail,
       scheduleId,
     });
 
     await horario.update({ status: "reservado" });
 
     await AuditLog.create({
-      userId: req.user.id,
-      action: "Criou reserva",
-      details: `Reserva ID: ${reserva.id}, Schedule ID: ${scheduleId}`,
+      userId: null,
+      acao: "Criou reserva",
+      detalhes: `Reserva ID: ${reserva.id}, Schedule ID: ${scheduleId}, Cliente: ${clienteEmail}`,
     });
+
+    try {
+      await sendReservationConfirmationEmail({
+        clienteNome,
+        clienteEmail,
+        servicoNome: horario.service.nome,
+        data: horario.data,
+        hora: horario.hora,
+        preco: horario.service.preco,
+        cancelToken: reserva.cancelToken,
+      });
+    } catch (emailError) {
+      console.error("Erro ao enviar e-mail de confirmação:", emailError);
+    }
 
     res.status(201).json({ message: "Reserva realizada com sucesso", reserva });
   } catch (error) {
@@ -61,17 +76,11 @@ exports.createReservation = async (req, res) => {
 
 exports.getReservations = async (req, res) => {
   try {
-    const where = {};
-    if (req.user.tipo === "cliente") {
-      where.userId = req.user.id;
-    }
-
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const offset = (page - 1) * limit;
 
     const { count, rows: reservas } = await Reservation.findAndCountAll({
-      where,
       include: [
         {
           model: Schedule,
@@ -84,11 +93,6 @@ exports.getReservations = async (req, res) => {
               ],
             },
           ],
-        },
-        {
-          model: User,
-          as: "cliente",
-          attributes: ["id", "nome", "email"],
         },
       ],
       limit,
@@ -108,6 +112,67 @@ exports.getReservations = async (req, res) => {
   }
 };
 
+exports.getReservationByToken = async (req, res) => {
+  const { cancelToken } = req.params;
+
+  try {
+    const reserva = await Reservation.findOne({
+      where: { cancelToken },
+      include: [
+        {
+          model: Schedule,
+          include: [{ model: Service, as: "service" }],
+        },
+      ],
+    });
+
+    if (!reserva) {
+      return res.status(404).json({ message: "Reserva não encontrada" });
+    }
+
+    res.json(reserva);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erro ao buscar reserva" });
+  }
+};
+
+exports.updateReservationByToken = async (req, res) => {
+  const { cancelToken } = req.params;
+  const { status } = req.body;
+
+  if (status !== "cancelada") {
+    return res
+      .status(400)
+      .json({ message: "Só é possível cancelar a reserva por este link" });
+  }
+
+  try {
+    const reserva = await Reservation.findOne({
+      where: { cancelToken },
+      include: Schedule,
+    });
+
+    if (!reserva) {
+      return res.status(404).json({ message: "Reserva não encontrada" });
+    }
+
+    await reserva.Schedule.update({ status: "disponível" });
+    await reserva.update({ status: "cancelada", motivoRecusa: null });
+
+    await AuditLog.create({
+      userId: null,
+      acao: "Cliente cancelou reserva",
+      detalhes: `Reserva ID: ${reserva.id}`,
+    });
+
+    res.json({ message: "Reserva cancelada com sucesso", reserva });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erro ao cancelar reserva" });
+  }
+};
+
 exports.updateReservation = async (req, res) => {
   const { id } = req.params;
   const { status, motivoRecusa } = req.body;
@@ -119,75 +184,24 @@ exports.updateReservation = async (req, res) => {
       return res.status(404).json({ message: "Reserva não encontrada" });
     }
 
-    if (req.user.tipo === "cliente") {
-      if (reserva.userId !== req.user.id) {
-        return res.status(403).json({ message: "Não autorizado" });
-      }
-      if (status !== "cancelada") {
-        return res
-          .status(400)
-          .json({ message: "Clientes só podem cancelar reservas" });
-      }
+    if (status === "cancelada") {
       await reserva.Schedule.update({ status: "disponível" });
-      await reserva.update({ status, motivoRecusa: null });
-
-      await AuditLog.create({
-        userId: req.user.id,
-        action: "Cancelou reserva",
-        details: `Reserva ID: ${reserva.id}`,
-      });
-
-      return res.json({ message: "Reserva cancelada com sucesso", reserva });
     }
 
-    if (req.user.tipo === "admin") {
-      if (status === "cancelada") {
-        await reserva.Schedule.update({ status: "disponível" });
-      }
-      await reserva.update({
-        status,
-        motivoRecusa: status === "cancelada" ? motivoRecusa : null,
-      });
+    await reserva.update({
+      status,
+      motivoRecusa: status === "cancelada" ? motivoRecusa : null,
+    });
 
-      await AuditLog.create({
-        userId: req.user.id,
-        action: `Atualizou reserva para ${status}`,
-        details: `Reserva ID: ${reserva.id}${motivoRecusa ? ", Motivo: " + motivoRecusa : ""}`,
-      });
+    await AuditLog.create({
+      userId: req.user.id,
+      acao: `Admin atualizou reserva para ${status}`,
+      detalhes: `Reserva ID: ${reserva.id}${motivoRecusa ? ", Motivo: " + motivoRecusa : ""}`,
+    });
 
-      return res.json({ message: `Reserva ${status}`, reserva });
-    }
-
-    res.status(403).json({ message: "Não autorizado" });
+    res.json({ message: `Reserva ${status}`, reserva });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Erro ao atualizar reserva" });
-  }
-};
-
-exports.getMyReservations = async (req, res) => {
-  try {
-    const reservas = await Reservation.findAll({
-      where: { userId: req.user.id },
-      include: [
-        {
-          model: Schedule,
-          include: [
-            {
-              model: Service,
-              as: "service",
-              include: [
-                { model: User, as: "profissional", attributes: ["id", "nome"] },
-              ],
-            },
-          ],
-        },
-      ],
-    });
-
-    res.json(reservas);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erro ao buscar suas reservas" });
   }
 };
