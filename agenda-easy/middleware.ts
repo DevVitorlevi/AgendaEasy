@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME } from "@/lib/constants";
 
-const ADMIN_PREFIX = "/dashboard|/servicos|/horarios|/reservas";
-const adminRoutes = ["/dashboard", "/servicos", "/horarios", "/reservas"];
+const adminRoutes = ["/dashboard", "/horarios", "/servicos", "/reservas"];
 const authRoutes = ["/login", "/cadastro"];
 
 export function middleware(request: NextRequest) {
@@ -10,7 +9,10 @@ export function middleware(request: NextRequest) {
   const hasSession = Boolean(request.cookies.get(AUTH_COOKIE_NAME)?.value);
 
   const isAdminRoute = adminRoutes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
+    (route) =>
+      pathname === route ||
+      (route === "/dashboard" && pathname.startsWith("/dashboard/")) ||
+      (route === "/horarios" && pathname.startsWith("/horarios/")),
   );
   const isAuthRoute = authRoutes.some((route) => pathname === route);
 
@@ -30,9 +32,9 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    "/servicos/:path*",
     "/horarios/:path*",
-    "/reservas/:path*",
+    "/servicos",
+    "/reservas",
     "/login",
     "/cadastro",
   ],
