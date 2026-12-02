@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Space_Grotesk,
   Plus_Jakarta_Sans,
@@ -26,9 +26,32 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteDescription =
+  "Reservas online para salões, barbearias, consultórios e estúdios. Publique seus horários e receba reservas sem troca de mensagens.";
+
 export const metadata: Metadata = {
-  title: "AgendaEasy",
-  description: "Reserve horários de forma simples e rápida.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "AgendaEasy — Reservas online simples",
+    template: "%s · AgendaEasy",
+  },
+  description: siteDescription,
+  applicationName: "AgendaEasy",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "AgendaEasy",
+    title: "AgendaEasy — Reservas online simples",
+    description: siteDescription,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#14141c" },
+  ],
 };
 
 export default function RootLayout({
