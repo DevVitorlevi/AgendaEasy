@@ -4,6 +4,8 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ListChecksIcon,
+  PencilIcon,
+  PlusIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
@@ -27,6 +29,7 @@ import { formatDuration } from "@/lib/format";
 import type { Service } from "@/types/api";
 
 import { DeleteServiceDialog } from "./DeleteServiceDialog";
+import { ServiceDialog } from "./ServiceDialog";
 
 function ServicesSkeleton() {
   return (
@@ -53,12 +56,24 @@ export function ServicesTable() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Service | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [formTarget, setFormTarget] = useState<Service | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const { data, isPending, isError, error, refetch } = useServices(page);
 
   function requestDelete(service: Service) {
     setDeleteTarget(service);
     setDeleteOpen(true);
+  }
+
+  function openCreate() {
+    setFormTarget(null);
+    setFormOpen(true);
+  }
+
+  function openEdit(service: Service) {
+    setFormTarget(service);
+    setFormOpen(true);
   }
 
   // Excluiu o único item de uma página > 1: volta uma página.
@@ -68,17 +83,37 @@ export function ServicesTable() {
     }
   }
 
-  function renderDeleteButton(service: Service) {
+  function renderCreateButton() {
     return (
-      <Button
-        type="button"
-        variant="ghost"
-        className="size-11 md:size-8"
-        aria-label={`Excluir serviço ${service.nome}`}
-        onClick={() => requestDelete(service)}
-      >
-        <Trash2Icon strokeWidth={1.75} aria-hidden="true" />
+      <Button type="button" variant="cta" size="xl" onClick={openCreate}>
+        <PlusIcon strokeWidth={1.75} aria-hidden="true" />
+        Novo serviço
       </Button>
+    );
+  }
+
+  function renderActions(service: Service) {
+    return (
+      <div className="flex shrink-0 items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          className="size-11 md:size-8"
+          aria-label={`Editar serviço ${service.nome}`}
+          onClick={() => openEdit(service)}
+        >
+          <PencilIcon strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="size-11 md:size-8"
+          aria-label={`Excluir serviço ${service.nome}`}
+          onClick={() => requestDelete(service)}
+        >
+          <Trash2Icon strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      </div>
     );
   }
 
@@ -103,6 +138,7 @@ export function ServicesTable() {
           icon={ListChecksIcon}
           title="Nenhum serviço cadastrado"
           description="Cadastre o primeiro serviço para liberar horários e receber reservas."
+          action={renderCreateButton()}
         />
       );
     }
@@ -144,8 +180,10 @@ export function ServicesTable() {
                   <TableCell className="px-4">
                     <PriceText value={service.preco} />
                   </TableCell>
-                  <TableCell className="px-4 text-right">
-                    {renderDeleteButton(service)}
+                  <TableCell className="px-4">
+                    <div className="flex justify-end">
+                      {renderActions(service)}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -177,7 +215,7 @@ export function ServicesTable() {
                   />
                 </p>
               </div>
-              {renderDeleteButton(service)}
+              {renderActions(service)}
             </li>
           ))}
         </ul>
@@ -217,11 +255,14 @@ export function ServicesTable() {
     );
   }
 
+  const isEmpty = data?.services.length === 0;
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Serviços"
         description="Cadastre e gerencie o que seu negócio oferece."
+        action={isEmpty ? undefined : renderCreateButton()}
       />
       {renderContent()}
       <DeleteServiceDialog
@@ -229,6 +270,11 @@ export function ServicesTable() {
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         onDeleted={handleDeleted}
+      />
+      <ServiceDialog
+        service={formTarget}
+        open={formOpen}
+        onOpenChange={setFormOpen}
       />
     </div>
   );
