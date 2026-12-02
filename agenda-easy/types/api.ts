@@ -3,7 +3,7 @@ export type UserType = "cliente" | "admin";
 export interface User {
   id: number;
   nome: string;
-  email: string;
+  email?: string;
   tipo: UserType;
 }
 
@@ -23,13 +23,19 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface ProfessionalRef {
+  id: number;
+  nome: string;
+}
+
 export interface Service {
   id: number;
   nome: string;
-  descricao: string;
+  descricao: string | null;
   duracao: number;
-  preco: number;
+  preco: string | number;
   profissionalId: number;
+  profissional?: ProfessionalRef;
 }
 
 export interface ServiceInput {
@@ -48,6 +54,7 @@ export interface Schedule {
   hora: string;
   status: ScheduleStatus;
   serviceId: number;
+  service?: Service;
 }
 
 export interface ScheduleInput {
@@ -62,12 +69,19 @@ export interface Reservation {
   id: number;
   status: ReservationStatus;
   motivoRecusa: string | null;
-  userId: number;
+  clienteNome: string;
+  clienteEmail: string;
+  cancelToken: string;
   scheduleId: number;
+  Schedule?: Schedule;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface ReservationInput {
+export interface ReservationCreateInput {
   scheduleId: number;
+  clienteNome: string;
+  clienteEmail: string;
 }
 
 export interface ReservationUpdateInput {
@@ -79,8 +93,12 @@ export interface ApiErrorResponse {
   message: string;
 }
 
-export interface PaginatedResponse<TKey extends string, TItem> {
+export interface Paginated {
   total: number;
   page: number;
   totalPages: number;
 }
+
+export type ServicesPage = Paginated & { services: Service[] };
+export type SchedulesPage = Paginated & { horarios: Schedule[] };
+export type ReservationsPage = Paginated & { reservas: Reservation[] };
