@@ -12,14 +12,26 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PasswordInput } from "@/components/features/auth/PasswordInput";
 import { useAuth } from "@/hooks/useAuth";
+import { DEFAULT_REDIRECT } from "@/lib/redirect";
 import {
   registerSchema,
   type RegisterSchema,
 } from "@/lib/validations/auth.schema";
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  redirectTo?: string;
+}
+
+export function RegisterForm({
+  redirectTo = DEFAULT_REDIRECT,
+}: RegisterFormProps) {
   const { register: registerAdmin } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
+
+  const loginHref =
+    redirectTo === DEFAULT_REDIRECT
+      ? "/login"
+      : `/login?redirectTo=${encodeURIComponent(redirectTo)}`;
 
   const {
     register,
@@ -36,7 +48,7 @@ export function RegisterForm() {
 
   async function onSubmit(values: RegisterSchema) {
     setFormError(null);
-    const { error } = await registerAdmin(values);
+    const { error } = await registerAdmin(values, redirectTo);
     if (error) {
       setFormError(error);
     }
@@ -126,7 +138,7 @@ export function RegisterForm() {
       <p className="flex flex-wrap items-center justify-center gap-x-1 text-center text-sm text-muted-foreground">
         Já tem conta?
         <Link
-          href="/login"
+          href={loginHref}
           className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Entrar
