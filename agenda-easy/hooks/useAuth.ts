@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { loginAdmin, registerAdmin, logoutAdmin } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
+import { getSafeRedirect } from "@/lib/redirect";
 import type {
   LoginSchema,
   RegisterSchema,
@@ -39,11 +40,14 @@ export function useAuth() {
     };
   }, [setUser]);
 
-  async function login(input: LoginSchema): Promise<{ error: string | null }> {
+  async function login(
+    input: LoginSchema,
+    redirectTo?: string,
+  ): Promise<{ error: string | null }> {
     try {
       const loggedUser = await loginAdmin(input);
       setUser(loggedUser);
-      router.push("/dashboard");
+      router.push(getSafeRedirect(redirectTo));
       return { error: null };
     } catch (error) {
       const message =
@@ -56,11 +60,12 @@ export function useAuth() {
 
   async function register(
     input: RegisterSchema,
+    redirectTo?: string,
   ): Promise<{ error: string | null }> {
     try {
       const registeredUser = await registerAdmin(input);
       setUser(registeredUser);
-      router.push("/dashboard");
+      router.push(getSafeRedirect(redirectTo));
       return { error: null };
     } catch (error) {
       const message =
