@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import type { LoginResponse, ApiErrorResponse } from "@/types/api";
 import { AUTH_COOKIE_NAME, AUTH_COOKIE_MAX_AGE } from "@/lib/constants";
+import { getServerApiUrl } from "@/lib/api/server";
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
+  const apiUrl = getServerApiUrl();
 
   try {
     const { data } = await axios.post<LoginResponse>(
-      `${process.env.NEXT_PUBLIC_API_URL}/auth/login`,
+      `${apiUrl}/auth/login`,
       body,
     );
 
