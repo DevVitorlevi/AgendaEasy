@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AgendaEasy — Frontend
 
-## Getting Started
+Reservas online para pequenos negócios (salões, barbearias, consultórios, estúdios).
+O dono do negócio tem conta e gerencia serviços, horários e reservas. O cliente reserva
+sem conta, informando nome e e-mail, e recebe um link para consultar ou cancelar.
 
-First, run the development server:
+Este diretório (`agenda-easy/`) é o frontend. O backend (Express + Sequelize/MySQL)
+fica em `../Backend`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Next.js 16 (App Router) e React 19
+- TypeScript (strict)
+- Tailwind CSS v4 e shadcn/ui sobre `@base-ui/react`
+- React Hook Form + Zod, TanStack Query, Zustand (só autenticação)
+- `next-themes` (claro, escuro e sistema) e `sonner` (toasts)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Como rodar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Pré-requisitos: Node.js 20+ e o backend em execução.
 
-## Learn More
+1. Instale as dependências:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Crie o arquivo de ambiente a partir do exemplo:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   cp .env.example .env.local
+   ```
 
-## Deploy on Vercel
+3. Ajuste as variáveis, se necessário:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   | Variável               | Uso                                                                 |
+   | ---------------------- | ------------------------------------------------------------------- |
+   | `NEXT_PUBLIC_API_URL`  | URL pública do backend, usada pelo navegador nas rotas públicas     |
+   | `API_URL`              | URL do backend usada só no servidor (autenticação e proxy do admin) |
+   | `NEXT_PUBLIC_SITE_URL` | URL pública deste frontend (metadata e links absolutos)             |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Inicie o servidor de desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+   Abra [http://localhost:3000](http://localhost:3000).
+
+## Scripts
+
+| Comando         | O que faz                   |
+| --------------- | --------------------------- |
+| `npm run dev`   | Servidor de desenvolvimento |
+| `npm run build` | Build de produção           |
+| `npm run start` | Serve o build de produção   |
+| `npm run lint`  | Roda o ESLint               |
+
+## Autenticação
+
+O token JWT fica somente em um cookie `httpOnly` (`agendaeasy_token`). O JavaScript do
+navegador nunca o lê.
