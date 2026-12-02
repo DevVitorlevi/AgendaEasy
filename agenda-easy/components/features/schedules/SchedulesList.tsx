@@ -4,6 +4,7 @@ import {
   CalendarClockIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  PlusIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useState } from "react";
@@ -26,6 +27,7 @@ import { useSchedules } from "@/hooks/useSchedules";
 import type { Schedule } from "@/types/api";
 
 import { DeleteScheduleDialog } from "./DeleteScheduleDialog";
+import { ScheduleDialog } from "./ScheduleDialog";
 
 function SchedulesSkeleton() {
   return (
@@ -56,6 +58,7 @@ export function SchedulesList() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Schedule | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const { data, isPending, isError, error, refetch } = useSchedules(page);
 
@@ -84,6 +87,20 @@ export function SchedulesList() {
     );
   }
 
+  function renderCreateButton() {
+    return (
+      <Button
+        type="button"
+        variant="cta"
+        size="xl"
+        onClick={() => setCreateOpen(true)}
+      >
+        <PlusIcon strokeWidth={1.75} aria-hidden="true" />
+        Novo horário
+      </Button>
+    );
+  }
+
   function renderContent() {
     if (isPending) {
       return <SchedulesSkeleton />;
@@ -104,7 +121,8 @@ export function SchedulesList() {
         <EmptyState
           icon={CalendarClockIcon}
           title="Nenhum horário disponível"
-          description="Os horários livres que você criar aparecem aqui e ficam abertos para reserva."
+          description="Crie o primeiro horário para que seus clientes possam reservar."
+          action={renderCreateButton()}
         />
       );
     }
@@ -208,7 +226,8 @@ export function SchedulesList() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Horários"
-        description="Veja os horários livres abertos para reserva."
+        description="Crie e gerencie os horários livres abertos para reserva."
+        action={renderCreateButton()}
       />
       {renderContent()}
       <DeleteScheduleDialog
@@ -217,6 +236,7 @@ export function SchedulesList() {
         onOpenChange={setDeleteOpen}
         onDeleted={handleDeleted}
       />
+      <ScheduleDialog open={createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }
