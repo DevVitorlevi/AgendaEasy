@@ -58,7 +58,7 @@ export function SchedulesList() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Schedule | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
 
   const { data, isPending, isError, error, refetch } = useSchedules(page);
 
@@ -73,6 +73,20 @@ export function SchedulesList() {
     }
   }
 
+  function renderCreateButton() {
+    return (
+      <Button
+        type="button"
+        variant="cta"
+        size="xl"
+        onClick={() => setFormOpen(true)}
+      >
+        <PlusIcon strokeWidth={1.75} aria-hidden="true" />
+        Novo horário
+      </Button>
+    );
+  }
+
   function renderDeleteButton(schedule: Schedule) {
     return (
       <Button
@@ -83,20 +97,6 @@ export function SchedulesList() {
         onClick={() => requestDelete(schedule)}
       >
         <Trash2Icon strokeWidth={1.75} aria-hidden="true" />
-      </Button>
-    );
-  }
-
-  function renderCreateButton() {
-    return (
-      <Button
-        type="button"
-        variant="cta"
-        size="xl"
-        onClick={() => setCreateOpen(true)}
-      >
-        <PlusIcon strokeWidth={1.75} aria-hidden="true" />
-        Novo horário
       </Button>
     );
   }
@@ -121,7 +121,7 @@ export function SchedulesList() {
         <EmptyState
           icon={CalendarClockIcon}
           title="Nenhum horário disponível"
-          description="Crie o primeiro horário para que seus clientes possam reservar."
+          description="Crie horários livres para que seus clientes possam reservar."
           action={renderCreateButton()}
         />
       );
@@ -222,12 +222,14 @@ export function SchedulesList() {
     );
   }
 
+  const isEmpty = data?.horarios.length === 0;
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Horários"
         description="Crie e gerencie os horários livres abertos para reserva."
-        action={renderCreateButton()}
+        action={isEmpty ? undefined : renderCreateButton()}
       />
       {renderContent()}
       <DeleteScheduleDialog
@@ -236,7 +238,7 @@ export function SchedulesList() {
         onOpenChange={setDeleteOpen}
         onDeleted={handleDeleted}
       />
-      <ScheduleDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <ScheduleDialog open={formOpen} onOpenChange={setFormOpen} />
     </div>
   );
 }
