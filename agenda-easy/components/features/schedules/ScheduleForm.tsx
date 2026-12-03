@@ -2,13 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format, parseISO, startOfDay } from "date-fns";
-
-import { formatDate } from "@/lib/format";
 import { CalendarIcon, Loader2Icon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useController, useForm } from "react-hook-form";
 
+import { ErrorState } from "@/components/shared/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { DialogFooter } from "@/components/ui/dialog";
@@ -26,8 +25,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCreateSchedules } from "@/hooks/useSchedules";
 import { useServices } from "@/hooks/useServices";
+import { formatDate } from "@/lib/format";
 import {
   scheduleSchema,
   type ScheduleSchema,
@@ -41,56 +42,128 @@ interface ScheduleFormProps {
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
+  const [dateOpen, setDateOpen] = useState(false);
+  const [timeValue, setTimeValue] = useState("");
+  const [timeError, setTimeError] = useState<string | null>(null);
+
   const createSchedules = useCreateSchedules();
   const services = useServices(1);
-  const isPending = createSchedules.isPending;
-
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [draftTime, setDraftTime] = useState("");
-  const [draftError, setDraftError] = useState<string | null>(null);
 
   const {
     control,
     handleSubmit,
     setValue,
-    watch,
-    formState: { errors },
+    formState: { errors, isSubmitted },
   } = useForm<ScheduleSchema>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: { data: "", horas: [] },
   });
 
-  const horas = watch("horas");
+  const { field: serviceField } = useController({ control, name: "serviceId" });
+  const { field: horasField } = useController({ control, name: "horas" });
 
-  function addTime() {
-    if (!TIME_PATTERN.test(draftTime)) {
-      setDraftError("Informe um horário válido.");
-      return;
-    }
+  const options = (services.data?.services ?? []).map((service) => ({
+    value: service.id,
+    label: service.nome,
+  }));
+  const horas = horasField.value;
+  const horasError =
+    timeError ?? errors.horas?.message ?? errors.horas?.root?.message;
 
-    if (horas.includes(draftTime)) {
-      setDraftError("Esse horário já foi adicionado.");
-      return;
-    }
-
-    setValue("horas", [...horas, draftTime].sort(), { shouldValidate: true });
-    setDraftTime("");
-    setDraftError(null);
+  function setHoras(next: string[]) {
+    setValue("horas", next, {
+      shouldDirty: true,
+      shouldValidate: isSubmitted,
+    });
   }
 
-  function removeTime(time: string) {
-    setValue(
-      "horas",
-      horas.filter((item) => item !== time),
-      { shouldValidate: true },
-    );
+  function addTime() {
+    if (!TIME_PATTERN.test(timeValue)) {
+      setTimeError("Informe um horário válido.");
+      return;
+    }
+
+    if (horas.includes(timeValue)) {
+      setTimeError("Esse horário já foi adicionado.");
+      return;
+    }
+
+    setHoras([...horas, timeValue].sort());
+    setTimeValue("");
+    setTimeError(null);
+  }
+
+  function removeTime(hora: string) {
+    setHoras(horas.filter((item) => item !== hora));
   }
 
   function onSubmit(values: ScheduleSchema) {
     createSchedules.mutate(values, { onSuccess });
   }
 
-  const serviceList = services.data?.services ?? [];
+  function renderServiceField() {
+    if (services.isPending) {
+      return (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Carregando serviços…</span>
+          <Skeleton className="h-11 md:h-10" />
+        </div>
+      );
+    }
+
+    if (services.isError) {
+      return (
+        <ErrorState
+          title="Não foi possível carregar os serviços"
+          description={services.error.message}
+          onRetry={() => void services.refetch()}
+        />
+      );
+    }
+
+    if (options.length === 0) {
+      return (
+        <p className="text-sm text-muted-foreground">
+          Você ainda não tem serviços.{" "}
+          <Link
+            href="/dashboard/servicos"
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            Cadastre um serviço
+          </Link>{" "}
+          para criar horários.
+        </p>
+      );
+    }
+
+    return (
+      <Select
+        items={options}
+        value={serviceField.value ?? null}
+        onValueChange={(value) => serviceField.onChange(value ?? undefined)}
+      >
+        <SelectTrigger
+          id="schedule-service"
+          className="w-full"
+          aria-invalid={Boolean(errors.serviceId)}
+          aria-describedby={
+            errors.serviceId ? "schedule-service-error" : undefined
+          }
+        >
+          <SelectValue placeholder="Selecione um serviço" />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+
+  const canSubmit = options.length > 0 && !createSchedules.isPending;
 
   return (
     <form
@@ -101,70 +174,7 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
       <div className="-mx-1 flex-1 space-y-5 overflow-y-auto px-1 pb-1">
         <div className="space-y-2">
           <Label htmlFor="schedule-service">Serviço</Label>
-          {services.isPending ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              Carregando serviços…
-            </p>
-          ) : services.isError ? (
-            <div role="alert" className="space-y-2 text-sm">
-              <p className="text-destructive">
-                Não foi possível carregar os serviços.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void services.refetch()}
-              >
-                Tentar de novo
-              </Button>
-            </div>
-          ) : serviceList.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Você ainda não tem serviços.{" "}
-              <Link
-                href="/dashboard/servicos"
-                className="text-primary underline underline-offset-4"
-              >
-                Cadastre um serviço
-              </Link>{" "}
-              antes de criar horários.
-            </p>
-          ) : (
-            <Controller
-              control={control}
-              name="serviceId"
-              render={({ field }) => (
-                <Select
-                  items={serviceList.map((service) => ({
-                    value: String(service.id),
-                    label: service.nome,
-                  }))}
-                  value={field.value ? String(field.value) : null}
-                  onValueChange={(value) =>
-                    field.onChange(value ? Number(value) : undefined)
-                  }
-                >
-                  <SelectTrigger
-                    id="schedule-service"
-                    className="w-full"
-                    aria-invalid={Boolean(errors.serviceId)}
-                    aria-describedby={
-                      errors.serviceId ? "schedule-service-error" : undefined
-                    }
-                  >
-                    <SelectValue placeholder="Selecione um serviço" />
-                  </SelectTrigger>
-                  <SelectContent alignItemWithTrigger={false}>
-                    {serviceList.map((service) => (
-                      <SelectItem key={service.id} value={String(service.id)}>
-                        {service.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          )}
+          {renderServiceField()}
           {errors.serviceId && (
             <p id="schedule-service-error" className="text-sm text-destructive">
               {errors.serviceId.message}
@@ -178,7 +188,7 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
             control={control}
             name="data"
             render={({ field }) => (
-              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <Popover open={dateOpen} onOpenChange={setDateOpen}>
                 <PopoverTrigger
                   render={
                     <Button
@@ -194,30 +204,31 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
                   }
                 >
                   <CalendarIcon strokeWidth={1.75} aria-hidden="true" />
-                  {field.value ? (
-                    <span className="font-mono tabular-nums">
-                      {formatDate(field.value)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Selecione a data
-                    </span>
-                  )}
+                  <span
+                    className={
+                      field.value ? "tabular-nums" : "text-muted-foreground"
+                    }
+                  >
+                    {field.value ? formatDate(field.value) : "Selecione a data"}
+                  </span>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="w-auto p-0">
                   <Calendar
                     mode="single"
                     className="[--cell-size:--spacing(10)]"
                     selected={field.value ? parseISO(field.value) : undefined}
-                    onSelect={(date) => {
-                      if (!date) return;
-                      field.onChange(format(date, "yyyy-MM-dd"));
-                      setCalendarOpen(false);
-                    }}
-                    disabled={{ before: startOfDay(new Date()) }}
                     defaultMonth={
                       field.value ? parseISO(field.value) : undefined
                     }
+                    disabled={{ before: startOfDay(new Date()) }}
+                    onSelect={(date) => {
+                      if (!date) {
+                        return;
+                      }
+
+                      field.onChange(format(date, "yyyy-MM-dd"));
+                      setDateOpen(false);
+                    }}
                   />
                 </PopoverContent>
               </Popover>
@@ -231,21 +242,20 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="schedule-hora">Horários</Label>
+          <Label htmlFor="schedule-hora">Horários do dia</Label>
           <div className="flex gap-2">
             <Input
               id="schedule-hora"
               type="time"
-              step={60}
-              value={draftTime}
+              value={timeValue}
               className="font-mono tabular-nums"
-              aria-invalid={Boolean(draftError)}
+              aria-invalid={Boolean(horasError)}
               aria-describedby={
-                draftError ? "schedule-hora-draft-error" : "schedule-hora-hint"
+                horasError ? "schedule-horas-error" : "schedule-horas-hint"
               }
               onChange={(event) => {
-                setDraftTime(event.target.value);
-                setDraftError(null);
+                setTimeValue(event.target.value);
+                setTimeError(null);
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -254,68 +264,46 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
                 }
               }}
             />
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-11 md:h-10"
-              onClick={addTime}
-            >
+            <Button type="button" variant="outline" size="xl" onClick={addTime}>
               <PlusIcon strokeWidth={1.75} aria-hidden="true" />
               Adicionar
             </Button>
           </div>
-          {draftError ? (
-            <p
-              id="schedule-hora-draft-error"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {draftError}
+          {horasError ? (
+            <p id="schedule-horas-error" className="text-sm text-destructive">
+              {horasError}
             </p>
           ) : (
             <p
-              id="schedule-hora-hint"
+              id="schedule-horas-hint"
               className="text-sm text-muted-foreground"
             >
-              Adicione um ou mais horários para o mesmo dia.
+              Adicione quantos horários quiser para essa data.
             </p>
           )}
-
           {horas.length > 0 && (
             <ul
-              className="flex flex-wrap gap-2 pt-1"
               aria-label="Horários adicionados"
+              className="flex flex-wrap gap-2 pt-1"
             >
               {horas.map((hora) => (
                 <li
                   key={hora}
-                  className="flex items-center gap-1 rounded-full bg-secondary py-1 pr-1 pl-3 text-sm text-secondary-foreground"
+                  className="flex items-center rounded-full bg-secondary pl-3 text-sm text-secondary-foreground"
                 >
                   <span className="font-mono tabular-nums">{hora}</span>
-                  <button
+                  <Button
                     type="button"
-                    onClick={() => removeTime(hora)}
+                    variant="ghost"
+                    className="size-11 rounded-full md:size-8"
                     aria-label={`Remover horário ${hora}`}
-                    className="flex size-11 items-center justify-center rounded-full outline-none hover:bg-foreground/10 focus-visible:ring-3 focus-visible:ring-ring/50 md:size-8"
+                    onClick={() => removeTime(hora)}
                   >
-                    <XIcon
-                      className="size-4"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </button>
+                    <XIcon strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
                 </li>
               ))}
             </ul>
-          )}
-          {errors.horas && (
-            <p
-              id="schedule-horas-error"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {errors.horas.message ?? errors.horas.root?.message}
-            </p>
           )}
         </div>
       </div>
@@ -325,7 +313,7 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
           type="button"
           variant="outline"
           size="xl"
-          disabled={isPending}
+          disabled={createSchedules.isPending}
           onClick={onCancel}
         >
           Cancelar
@@ -334,19 +322,17 @@ export function ScheduleForm({ onSuccess, onCancel }: ScheduleFormProps) {
           type="submit"
           variant="cta"
           size="xl"
-          disabled={isPending || serviceList.length === 0}
-          aria-busy={isPending}
+          disabled={!canSubmit}
+          aria-busy={createSchedules.isPending}
         >
-          {isPending && (
+          {createSchedules.isPending && (
             <Loader2Icon
               strokeWidth={1.75}
               className="animate-spin"
               aria-hidden="true"
             />
           )}
-          {horas.length > 1
-            ? `Criar ${horas.length} horários`
-            : "Criar horário"}
+          Criar horários
         </Button>
       </DialogFooter>
     </form>
