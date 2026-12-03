@@ -29,7 +29,7 @@ export function ScheduleDialog({ open, onOpenChange }: ScheduleDialogProps) {
         <DialogHeader className="pr-12">
           <DialogTitle>Novo horário</DialogTitle>
           <DialogDescription>
-            Escolha o serviço, o dia e um ou mais horários disponíveis.
+            Escolha o serviço, a data e os horários livres para reserva.
           </DialogDescription>
         </DialogHeader>
 
