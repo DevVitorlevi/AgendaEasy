@@ -66,7 +66,7 @@ export function Hero({ isLoggedIn }: HeroProps) {
               {isLoggedIn ? "Ir para o painel" : "Criar conta"}
             </Link>
             <Link
-              href="#como-funciona"
+              href="/reservar"
               className={cn(buttonVariants({ variant: "ghost", size: "xl" }))}
             >
               Ver como funciona
