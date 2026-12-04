@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const siteDescription =
-  "Reservas online para salões, barbearias, consultórios e estúdios. Publique seus horários e receba reservas sem troca de mensagens.";
+  "Encontre um serviço, escolha o horário e reserve online, sem criar conta.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
