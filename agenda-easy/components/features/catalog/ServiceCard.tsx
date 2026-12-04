@@ -26,7 +26,7 @@ export function ServiceCard({ item }: ServiceCardProps) {
         )}
         {item.profissionalNome && (
           <p className="text-sm text-muted-foreground wrap-break-word">
-            {item.profissionalNome}
+            com {item.profissionalNome}
           </p>
         )}
       </div>
