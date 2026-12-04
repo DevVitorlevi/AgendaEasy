@@ -81,13 +81,17 @@ exports.getReservations = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: reservas } = await Reservation.findAndCountAll({
+      distinct: true,
       include: [
         {
           model: Schedule,
+          required: true,
           include: [
             {
               model: Service,
               as: "service",
+              required: true,
+              where: { profissionalId: req.user.id },
               include: [
                 { model: User, as: "profissional", attributes: ["id", "nome"] },
               ],
@@ -178,7 +182,24 @@ exports.updateReservation = async (req, res) => {
   const { status, motivoRecusa } = req.body;
 
   try {
-    const reserva = await Reservation.findByPk(id, { include: Schedule });
+    const reserva = await Reservation.findOne({
+      where: { id },
+      include: [
+        {
+          model: Schedule,
+          required: true,
+          include: [
+            {
+              model: Service,
+              as: "service",
+              required: true,
+              where: { profissionalId: req.user.id },
+              attributes: ["id"],
+            },
+          ],
+        },
+      ],
+    });
 
     if (!reserva) {
       return res.status(404).json({ message: "Reserva não encontrada" });
