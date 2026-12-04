@@ -1,15 +1,21 @@
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: agendaeasy-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: agendaeasy-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: agendaeasy123
-      MYSQL_DATABASE: agendaeasy
+      POSTGRES_USER: agendaeasy
+      POSTGRES_PASSWORD: agendaeasy123
+      POSTGRES_DB: agendaeasy
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - agendaeasy_mysql_data:/var/lib/mysql
+      - agendaeasy_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agendaeasy -d agendaeasy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
-  agendaeasy_mysql_data:
+  agendaeasy_pg_data:
