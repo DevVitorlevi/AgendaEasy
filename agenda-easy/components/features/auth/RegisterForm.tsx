@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { PasswordChecklist } from "@/components/features/auth/PasswordChecklist";
 import { PasswordInput } from "@/components/features/auth/PasswordInput";
 import { useAuth } from "@/hooks/useAuth";
 import { DEFAULT_REDIRECT } from "@/lib/redirect";
@@ -21,6 +22,8 @@ import {
 interface RegisterFormProps {
   redirectTo?: string;
 }
+
+const FIELD_INTERACTION = "transition-colors hover:border-ring/60";
 
 export function RegisterForm({
   redirectTo = DEFAULT_REDIRECT,
@@ -37,10 +40,15 @@ export function RegisterForm({
     register,
     handleSubmit,
     setFocus,
-    formState: { errors, isSubmitting },
+    watch,
+    formState: { errors, isSubmitting, isSubmitted, touchedFields },
   } = useForm<RegisterSchema>({
     resolver: zodResolver(registerSchema),
+    mode: "onTouched",
   });
+
+  const senha = watch("senha") ?? "";
+  const showPasswordErrors = Boolean(touchedFields.senha) || isSubmitted;
 
   useEffect(() => {
     setFocus("nome");
@@ -69,6 +77,7 @@ export function RegisterForm({
           id="nome"
           autoComplete="name"
           placeholder="Seu nome"
+          className={FIELD_INTERACTION}
           aria-invalid={Boolean(errors.nome)}
           aria-describedby={errors.nome ? "nome-error" : undefined}
           {...register("nome")}
@@ -90,6 +99,7 @@ export function RegisterForm({
           autoCapitalize="none"
           spellCheck={false}
           placeholder="voce@estabelecimento.com"
+          className={FIELD_INTERACTION}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
           {...register("email")}
@@ -106,19 +116,16 @@ export function RegisterForm({
         <PasswordInput
           id="senha"
           autoComplete="new-password"
+          className={FIELD_INTERACTION}
           aria-invalid={Boolean(errors.senha)}
-          aria-describedby={errors.senha ? "senha-error" : "senha-hint"}
+          aria-describedby="senha-requisitos"
           {...register("senha")}
         />
-        {errors.senha ? (
-          <p id="senha-error" className="text-sm text-destructive">
-            {errors.senha.message}
-          </p>
-        ) : (
-          <p id="senha-hint" className="text-sm text-muted-foreground">
-            Use pelo menos 6 caracteres.
-          </p>
-        )}
+        <PasswordChecklist
+          id="senha-requisitos"
+          value={senha}
+          showErrors={showPasswordErrors}
+        />
       </div>
 
       <Button
@@ -139,7 +146,7 @@ export function RegisterForm({
         Já tem conta?
         <Link
           href={loginHref}
-          className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline underline-offset-4 outline-none transition-colors hover:text-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Entrar
         </Link>
