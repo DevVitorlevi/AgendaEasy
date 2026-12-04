@@ -57,6 +57,59 @@ router.get("/", scheduleController.getAvailableSchedules);
 
 /**
  * @swagger
+ * /schedules/mine:
+ *   get:
+ *     summary: Lista os horários disponíveis dos serviços do admin logado (paginado)
+ *     tags: [Schedules]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *         description: Número da página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         description: Itens por página
+ *     responses:
+ *       200:
+ *         description: Lista paginada, apenas dos serviços do admin logado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 total:
+ *                   type: integer
+ *                 page:
+ *                   type: integer
+ *                 totalPages:
+ *                   type: integer
+ *                 horarios:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Schedule'
+ *       403:
+ *         description: Usuário não autorizado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get(
+  "/mine",
+  auth,
+  allowRoles("admin"),
+  scheduleController.getMySchedules,
+);
+
+/**
+ * @swagger
  * /schedules:
  *   post:
  *     summary: Cria um novo horário vinculado a um serviço (apenas admin)
