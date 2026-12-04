@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
@@ -34,6 +34,14 @@ export function SchedulePicker({
   const [step, setStep] = useState<Step>(initialServiceId === null ? 0 : 1);
   const [serviceId, setServiceId] = useState<number | null>(initialServiceId);
   const [date, setDate] = useState<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const shouldFocusTitle = useRef(false);
+
+  useEffect(() => {
+    if (!shouldFocusTitle.current) return;
+    shouldFocusTitle.current = false;
+    titleRef.current?.focus();
+  }, [step]);
 
   const service = useMemo(
     () => services.find((item) => item.id === serviceId) ?? null,
@@ -51,12 +59,14 @@ export function SchedulePicker({
   );
 
   function handleSelectService(id: number) {
+    shouldFocusTitle.current = true;
     setServiceId(id);
     setDate(null);
     setStep(1);
   }
 
   function handleSelectDate(value: string) {
+    shouldFocusTitle.current = true;
     setDate(value);
     setStep(2);
   }
@@ -66,6 +76,7 @@ export function SchedulePicker({
   }
 
   function handleBack() {
+    shouldFocusTitle.current = true;
     setStep((current) => (current === 2 ? 1 : 0));
   }
 
@@ -91,7 +102,12 @@ export function SchedulePicker({
         className="flex flex-col gap-4 duration-200 motion-safe:animate-in motion-safe:fade-in-0"
       >
         <div className="flex flex-col gap-1">
-          <h2 id="etapa-titulo" className="font-heading text-xl font-semibold">
+          <h2
+            id="etapa-titulo"
+            ref={titleRef}
+            tabIndex={-1}
+            className="rounded-lg font-heading text-xl font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             {TITLES[step]}
           </h2>
           {service && step > 0 && (
