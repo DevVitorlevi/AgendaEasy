@@ -28,7 +28,7 @@ sequelize
   .catch((err) => console.error("❌ Falha ao conectar banco:", err));
 
 sequelize
-  .sync({ alter: true })
+  .sync()
   .then(() => console.log("✅ Tabelas sincronizadas com sucesso!"))
   .catch((err) => console.error("❌ Erro sincronizando tabelas:", err));
 
