@@ -23,12 +23,16 @@ const TITLES: Record<Step, string> = {
 
 interface SchedulePickerProps {
   services: BookingService[];
+  initialServiceId?: number | null;
 }
 
-export function SchedulePicker({ services }: SchedulePickerProps) {
+export function SchedulePicker({
+  services,
+  initialServiceId = null,
+}: SchedulePickerProps) {
   const router = useRouter();
-  const [step, setStep] = useState<Step>(0);
-  const [serviceId, setServiceId] = useState<number | null>(null);
+  const [step, setStep] = useState<Step>(initialServiceId === null ? 0 : 1);
+  const [serviceId, setServiceId] = useState<number | null>(initialServiceId);
   const [date, setDate] = useState<string | null>(null);
 
   const service = useMemo(

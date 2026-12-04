@@ -6,7 +6,11 @@ import { SchedulePicker } from "@/components/features/booking/SchedulePicker";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { listAvailableSchedules } from "@/lib/api/public-schedules";
-import { groupSchedules, type BookingService } from "@/lib/booking";
+import {
+  groupSchedules,
+  resolveInitialServiceId,
+  type BookingService,
+} from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Reservar horário",
@@ -21,8 +25,20 @@ async function loadServices(): Promise<BookingService[] | null> {
   }
 }
 
-export default async function ReservarPage() {
-  const services = await loadServices();
+interface ReservarPageProps {
+  searchParams: Promise<{ servico?: string | string[] }>;
+}
+
+export default async function ReservarPage({
+  searchParams,
+}: ReservarPageProps) {
+  const [services, { servico }] = await Promise.all([
+    loadServices(),
+    searchParams,
+  ]);
+  const initialServiceId = services
+    ? resolveInitialServiceId(servico, services)
+    : null;
 
   return (
     <PublicShell>
@@ -45,7 +61,11 @@ export default async function ReservarPage() {
           description="Tente de novo em alguns minutos."
         />
       ) : (
-        <SchedulePicker services={services} />
+        <SchedulePicker
+          key={initialServiceId ?? "none"}
+          services={services}
+          initialServiceId={initialServiceId}
+        />
       )}
     </PublicShell>
   );
