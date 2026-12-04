@@ -3,7 +3,11 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 exports.register = async (req, res) => {
-  const { nome, name, email, senha, password } = req.body;
+  const { nome, name, senha, password } = req.body;
+  const email =
+    typeof req.body.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
 
   const userName = nome || name;
   const userPassword = senha || password;
@@ -60,7 +64,11 @@ exports.register = async (req, res) => {
 };
 
 exports.login = async (req, res) => {
-  const { email, senha, password } = req.body;
+  const { senha, password } = req.body;
+  const email =
+    typeof req.body.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "";
 
   const userPassword = senha || password;
 
