@@ -70,7 +70,10 @@ export function BookingFlow({ data }: BookingFlowProps) {
           <AlertTitle>Não foi possível reservar</AlertTitle>
           <AlertDescription>
             <p>{error}</p>
-            <Link href="/reservar" className="mt-2 inline-block">
+            <Link
+              href="/reservar"
+              className="mt-1 inline-flex min-h-11 items-center"
+            >
               Escolher outro horário
             </Link>
           </AlertDescription>
