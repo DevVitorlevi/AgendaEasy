@@ -22,7 +22,7 @@ export default async function CadastroPage({
   return (
     <AuthSplitLayout
       title="Criar conta"
-      description="Cadastre seu estabelecimento e comece a receber reservas."
+      description="Cadastre seu estabelecimento para receber reservas online."
     >
       <RegisterForm redirectTo={redirectTo} />
     </AuthSplitLayout>

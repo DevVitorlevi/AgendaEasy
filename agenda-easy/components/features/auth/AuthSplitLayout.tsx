@@ -31,11 +31,11 @@ export function AuthSplitLayout({
         <div className="space-y-8">
           <div className="space-y-3">
             <p className="font-heading text-4xl leading-tight font-bold tracking-tight">
-              Sua agenda cheia, sem troca de mensagens.
+              Seus horários, reservados online.
             </p>
             <p className="max-w-md text-base text-primary-foreground/80">
-              Cadastre serviços e horários. Seus clientes reservam sozinhos e
-              você aprova ou cancela em um toque.
+              Cadastre serviços e horários. Seus clientes reservam sem criar
+              conta e você aprova ou cancela pelo painel.
             </p>
           </div>
 
