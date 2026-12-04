@@ -11,13 +11,13 @@ export default async function MarketingLayout({
   const isLoggedIn = await hasSession();
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <MarketingHeader isLoggedIn={isLoggedIn} />
-      <main id="conteudo" tabIndex={-1} className="outline-none">
+      <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <MarketingFooter />
-    </>
+    </div>
   );
 }
