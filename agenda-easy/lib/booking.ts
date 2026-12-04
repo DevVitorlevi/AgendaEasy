@@ -70,3 +70,17 @@ export function groupSchedules(schedules: Schedule[]): BookingService[] {
 export function toDateKey(date: Date): string {
   return format(date, "yyyy-MM-dd");
 }
+
+export function resolveInitialServiceId(
+  param: string | string[] | undefined,
+  services: BookingService[],
+): number | null {
+  const raw = Array.isArray(param) ? param[0] : param;
+
+  if (!raw || !/^\d+$/.test(raw)) return null;
+
+  const id = Number(raw);
+  const service = services.find((item) => item.id === id);
+
+  return service && service.days.length > 0 ? id : null;
+}
