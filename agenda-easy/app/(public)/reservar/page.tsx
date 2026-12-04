@@ -4,7 +4,7 @@ import { CalendarXIcon } from "lucide-react";
 import { PublicShell } from "@/components/layout/public/PublicShell";
 import { SchedulePicker } from "@/components/features/booking/SchedulePicker";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { ErrorState } from "@/components/shared/ErrorState";
+import { ScheduleLoadError } from "@/components/features/booking/ScheduleLoadError";
 import { listAvailableSchedules } from "@/lib/api/public-schedules";
 import {
   groupSchedules,
@@ -53,7 +53,7 @@ export default async function ReservarPage({
       </header>
 
       {services === null ? (
-        <ErrorState />
+        <ScheduleLoadError />
       ) : services.length === 0 ? (
         <EmptyState
           icon={CalendarXIcon}
