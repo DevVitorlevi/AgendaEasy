@@ -28,12 +28,18 @@
  *           example: 2
  */
 module.exports = (sequelize, DataTypes) => {
-  const Service = sequelize.define("Service", {
-    nome: DataTypes.STRING,
-    descricao: DataTypes.TEXT,
-    duracao: DataTypes.INTEGER,
-    preco: DataTypes.DECIMAL(10, 2),
-  });
+  const Service = sequelize.define(
+    "Service",
+    {
+      nome: DataTypes.STRING,
+      descricao: DataTypes.TEXT,
+      duracao: DataTypes.INTEGER,
+      preco: DataTypes.DECIMAL(10, 2),
+    },
+    {
+      tableName: "services",
+    },
+  );
 
   Service.associate = (models) => {
     Service.belongsTo(models.User, {
