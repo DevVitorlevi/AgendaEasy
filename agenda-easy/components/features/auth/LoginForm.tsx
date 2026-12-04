@@ -19,6 +19,8 @@ interface LoginFormProps {
   redirectTo?: string;
 }
 
+const FIELD_INTERACTION = "transition-colors hover:border-ring/60";
+
 export function LoginForm({ redirectTo = DEFAULT_REDIRECT }: LoginFormProps) {
   const { login } = useAuth();
   const [formError, setFormError] = useState<string | null>(null);
@@ -35,6 +37,7 @@ export function LoginForm({ redirectTo = DEFAULT_REDIRECT }: LoginFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
+    mode: "onTouched",
   });
 
   useEffect(() => {
@@ -68,6 +71,7 @@ export function LoginForm({ redirectTo = DEFAULT_REDIRECT }: LoginFormProps) {
           autoCapitalize="none"
           spellCheck={false}
           placeholder="voce@estabelecimento.com"
+          className={FIELD_INTERACTION}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
           {...register("email")}
@@ -84,6 +88,7 @@ export function LoginForm({ redirectTo = DEFAULT_REDIRECT }: LoginFormProps) {
         <PasswordInput
           id="senha"
           autoComplete="current-password"
+          className={FIELD_INTERACTION}
           aria-invalid={Boolean(errors.senha)}
           aria-describedby={errors.senha ? "senha-error" : undefined}
           {...register("senha")}
