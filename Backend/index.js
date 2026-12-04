@@ -21,6 +21,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/reservations", reservationRoutes);
+app.get("/health", (req, res) => res.sendStatus(200));
 
 sequelize
   .authenticate()
