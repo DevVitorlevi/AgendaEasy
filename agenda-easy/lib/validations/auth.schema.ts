@@ -1,6 +1,6 @@
-// lib/validations/auth.schema.ts
 import { z } from "zod";
-
+export const PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_MAX_LENGTH = 72;
 export const loginSchema = z.object({
   email: z
     .string()
@@ -22,8 +22,11 @@ export const registerSchema = z.object({
     .email("Informe um e-mail válido."),
   senha: z
     .string()
-    .min(6, "Senha deve ter pelo menos 6 caracteres.")
-    .max(72, "Senha muito longa."),
+    .min(
+      PASSWORD_MIN_LENGTH,
+      `Senha deve ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres.`,
+    )
+    .max(PASSWORD_MAX_LENGTH, "Senha muito longa."),
 });
 
 export type RegisterSchema = z.infer<typeof registerSchema>;
