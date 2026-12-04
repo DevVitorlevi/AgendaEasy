@@ -45,6 +45,11 @@ export const metadata: Metadata = {
     title: "AgendaEasy — Reservas online simples",
     description: siteDescription,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "AgendaEasy — Reservas online simples",
+    description: siteDescription,
+  },
 };
 
 export const viewport: Viewport = {
