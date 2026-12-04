@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const { Schedule, Reservation, User, Service, AuditLog } = require("../models");
 const { sendReservationConfirmationEmail } = require("../lib/mailer");
 
@@ -31,7 +32,7 @@ exports.createReservation = async (req, res) => {
     }
 
     const existing = await Reservation.findOne({
-      where: { clienteEmail },
+      where: { clienteEmail, status: { [Op.ne]: "cancelada" } },
       include: [
         {
           model: Schedule,
