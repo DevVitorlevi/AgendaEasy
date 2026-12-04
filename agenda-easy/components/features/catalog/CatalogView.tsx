@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { CalendarX, SearchX } from "lucide-react";
 
 import { CatalogFilters } from "@/components/features/catalog/CatalogFilters";
 import { CatalogHeader } from "@/components/features/catalog/CatalogHeader";
+import { CatalogPagination } from "@/components/features/catalog/CatalogPagination";
 import { CatalogSkeleton } from "@/components/features/catalog/CatalogSkeleton";
 import { ServiceGrid } from "@/components/features/catalog/ServiceGrid";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -21,10 +22,11 @@ interface CatalogViewProps {
   services: BookingService[];
 }
 
+const CATALOG_PAGE_SIZE = 9;
+
 const subscribe = () => () => {};
 
 export function CatalogView({ services }: CatalogViewProps) {
-  // "Próximo horário" depende do fuso do visitante: só calcula após hidratar.
   const isHydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -32,14 +34,32 @@ export function CatalogView({ services }: CatalogViewProps) {
   );
   const [now] = useState(() => new Date());
   const [filters, setFilters] = useState(DEFAULT_CATALOG_FILTERS);
+  const [page, setPage] = useState(1);
+  const countRef = useRef<HTMLParagraphElement>(null);
 
   const items = isHydrated ? buildCatalog(services, now) : [];
   const options = getFilterOptions(items);
   const results = filterCatalog(items, filters);
   const count = `${results.length} ${results.length === 1 ? "serviço" : "serviços"}`;
+  const totalPages = Math.max(1, Math.ceil(results.length / CATALOG_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = results.slice(
+    (currentPage - 1) * CATALOG_PAGE_SIZE,
+    currentPage * CATALOG_PAGE_SIZE,
+  );
+
+  function updateFilters(changes: Partial<typeof filters>) {
+    setFilters((current) => ({ ...current, ...changes }));
+    setPage(1);
+  }
 
   function setQuery(query: string) {
-    setFilters((current) => ({ ...current, query }));
+    updateFilters({ query });
+  }
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    countRef.current?.focus();
   }
 
   return (
@@ -52,13 +72,16 @@ export function CatalogView({ services }: CatalogViewProps) {
             filters={filters}
             options={options}
             resultLabel={count}
-            onChange={(changes) =>
-              setFilters((current) => ({ ...current, ...changes }))
-            }
+            onChange={updateFilters}
           />
         )}
 
-        <p aria-live="polite" className="text-sm text-muted-foreground">
+        <p
+          ref={countRef}
+          tabIndex={-1}
+          aria-live="polite"
+          className="scroll-mt-4 rounded-lg text-sm text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
           {isHydrated ? count : ""}
         </p>
 
@@ -78,14 +101,23 @@ export function CatalogView({ services }: CatalogViewProps) {
                 type="button"
                 variant="outline"
                 size="xl"
-                onClick={() => setFilters(DEFAULT_CATALOG_FILTERS)}
+                onClick={() => updateFilters(DEFAULT_CATALOG_FILTERS)}
               >
                 Limpar filtros
               </Button>
             }
           />
         ) : (
-          <ServiceGrid items={results} />
+          <>
+            <ServiceGrid items={pageItems} />
+            {totalPages > 1 && (
+              <CatalogPagination
+                page={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
         )}
       </div>
     </div>
