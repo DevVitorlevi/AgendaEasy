@@ -2,13 +2,13 @@ const { Service, User } = require("../models");
 
 exports.createService = async (req, res) => {
   try {
-    const { nome, descricao, duracao, preco, profissionalId } = req.body;
+    const { nome, descricao, duracao, preco } = req.body;
     const service = await Service.create({
       nome,
       descricao,
       duracao,
       preco,
-      profissionalId,
+      profissionalId: req.user.id,
     });
     res.status(201).json(service);
   } catch (err) {
@@ -24,7 +24,12 @@ exports.getServices = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: services } = await Service.findAndCountAll({
-      include: { model: User, as: "profissional" },
+      where: { profissionalId: req.user.id },
+      include: {
+        model: User,
+        as: "profissional",
+        attributes: ["id", "nome"],
+      },
       limit,
       offset,
       order: [["createdAt", "DESC"]],
@@ -44,14 +49,16 @@ exports.getServices = async (req, res) => {
 
 exports.updateService = async (req, res) => {
   const { id } = req.params;
-  const { nome, descricao, duracao, preco, profissionalId } = req.body;
+  const { nome, descricao, duracao, preco } = req.body;
 
   try {
-    const service = await Service.findByPk(id);
+    const service = await Service.findOne({
+      where: { id, profissionalId: req.user.id },
+    });
     if (!service)
       return res.status(404).json({ message: "Serviço não encontrado" });
 
-    await service.update({ nome, descricao, duracao, preco, profissionalId });
+    await service.update({ nome, descricao, duracao, preco });
     res.json({ message: "Serviço atualizado com sucesso", service });
   } catch (error) {
     console.error(error);
@@ -62,7 +69,9 @@ exports.updateService = async (req, res) => {
 exports.deleteService = async (req, res) => {
   const { id } = req.params;
   try {
-    const service = await Service.findByPk(id);
+    const service = await Service.findOne({
+      where: { id, profissionalId: req.user.id },
+    });
     if (!service)
       return res.status(404).json({ message: "Serviço não encontrado" });
 
