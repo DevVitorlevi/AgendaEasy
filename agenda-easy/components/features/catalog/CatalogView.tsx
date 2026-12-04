@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { CalendarX, SearchX } from "lucide-react";
 
+import { CatalogFilters } from "@/components/features/catalog/CatalogFilters";
 import { CatalogHeader } from "@/components/features/catalog/CatalogHeader";
 import { CatalogSkeleton } from "@/components/features/catalog/CatalogSkeleton";
 import { ServiceGrid } from "@/components/features/catalog/ServiceGrid";
@@ -13,6 +14,7 @@ import {
   buildCatalog,
   DEFAULT_CATALOG_FILTERS,
   filterCatalog,
+  getFilterOptions,
 } from "@/lib/catalog";
 
 interface CatalogViewProps {
@@ -22,6 +24,7 @@ interface CatalogViewProps {
 const subscribe = () => () => {};
 
 export function CatalogView({ services }: CatalogViewProps) {
+  // "Próximo horário" depende do fuso do visitante: só calcula após hidratar.
   const isHydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -31,6 +34,7 @@ export function CatalogView({ services }: CatalogViewProps) {
   const [filters, setFilters] = useState(DEFAULT_CATALOG_FILTERS);
 
   const items = isHydrated ? buildCatalog(services, now) : [];
+  const options = getFilterOptions(items);
   const results = filterCatalog(items, filters);
   const count = `${results.length} ${results.length === 1 ? "serviço" : "serviços"}`;
 
@@ -43,6 +47,17 @@ export function CatalogView({ services }: CatalogViewProps) {
       <CatalogHeader query={filters.query} onQueryChange={setQuery} />
 
       <div className="space-y-4 py-6 md:py-8">
+        {items.length > 0 && (
+          <CatalogFilters
+            filters={filters}
+            options={options}
+            resultLabel={count}
+            onChange={(changes) =>
+              setFilters((current) => ({ ...current, ...changes }))
+            }
+          />
+        )}
+
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {isHydrated ? count : ""}
         </p>
