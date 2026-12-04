@@ -13,7 +13,7 @@ export function ServiceCard({ item }: ServiceCardProps) {
   return (
     <Link
       href={`/reservar?servico=${item.id}`}
-      className="flex h-full flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 outline-none transition-transform duration-150 hover:-translate-y-0.5 hover:ring-foreground/25 focus-visible:ring-3 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="flex h-full flex-col gap-4 rounded-xl bg-card p-5 text-card-foreground ring-1 ring-foreground/10 outline-none transition-transform duration-150 hover:-translate-y-0.5 hover:ring-foreground/25 focus-visible:ring-3 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-6"
     >
       <div className="flex flex-col gap-1">
         <h2 className="font-heading text-lg font-semibold wrap-break-word md:text-[1.375rem]">
