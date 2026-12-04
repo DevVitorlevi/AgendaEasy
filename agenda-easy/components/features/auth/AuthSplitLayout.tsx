@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeftIcon, CalendarIcon, CircleCheckIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 
+import { AuthBrandPanel } from "@/components/features/auth/AuthBrandPanel";
 import { Logo } from "@/components/shared/Logo";
 import { SkipLink } from "@/components/shared/SkipLink";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
@@ -17,58 +18,18 @@ export function AuthSplitLayout({
   children,
 }: AuthSplitLayoutProps) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
+    <div className="relative isolate min-h-svh overflow-hidden bg-linear-to-br from-secondary via-background to-background">
       <SkipLink />
 
-      <aside className="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-        <Link
-          href="/"
-          className="w-fit rounded-md outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/60"
-        >
-          <Logo className="text-primary-foreground" />
-        </Link>
-
-        <div className="space-y-8">
-          <div className="space-y-3">
-            <p className="font-heading text-4xl leading-tight font-bold tracking-tight">
-              Seus horários, reservados online.
-            </p>
-            <p className="max-w-md text-base text-primary-foreground/80">
-              Cadastre serviços e horários. Seus clientes reservam sem criar
-              conta e você aprova ou cancela pelo painel.
-            </p>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="w-full max-w-sm space-y-4 rounded-xl bg-card p-5 text-card-foreground ring-1 ring-foreground/10"
-          >
-            <p className="text-sm font-medium text-muted-foreground">
-              Exemplo de reserva
-            </p>
-            <p className="font-heading text-xl font-semibold">
-              Corte de cabelo
-            </p>
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="inline-flex items-center gap-2">
-                <CalendarIcon strokeWidth={1.75} className="size-4" />
-                <span className="font-mono tabular-nums">Qui, 14:30</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <CircleCheckIcon
-                  strokeWidth={1.75}
-                  className="size-4 text-success"
-                />
-                Aprovada
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-sm text-primary-foreground/80">
-          Reservas online para pequenos negócios.
-        </p>
-      </aside>
+      {/* Decorativos: só opacity animada; param com prefers-reduced-motion. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-24 -z-10 size-96 rounded-full bg-primary/25 blur-3xl animate-pulse [animation-duration:8s] motion-reduce:animate-none dark:bg-primary/20"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -bottom-32 -z-10 size-96 rounded-full bg-primary/15 blur-3xl animate-pulse [animation-duration:11s] motion-reduce:animate-none"
+      />
 
       <div className="flex min-h-svh flex-col">
         <div className="flex items-center justify-between px-4 py-3 md:px-8">
@@ -87,22 +48,30 @@ export function AuthSplitLayout({
           tabIndex={-1}
           className="flex flex-1 items-center justify-center px-4 pb-12 focus:outline-none md:px-8"
         >
-          <div className="w-full max-w-md space-y-8">
-            <Link
-              href="/"
-              className="block w-fit rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
-            >
-              <Logo />
-            </Link>
+          <div className="grid w-full max-w-md overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 duration-300 ease-out animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none lg:max-w-5xl lg:grid-cols-2">
+            <AuthBrandPanel />
 
-            <div className="space-y-2">
-              <h1 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
-                {title}
-              </h1>
-              <p className="text-base text-muted-foreground">{description}</p>
+            <div className="flex items-center p-6 md:p-10">
+              <div className="mx-auto w-full max-w-sm space-y-6">
+                <Link
+                  href="/"
+                  className="block w-fit rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
+                >
+                  <Logo />
+                </Link>
+
+                <div className="space-y-2">
+                  <h1 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
+                    {title}
+                  </h1>
+                  <p className="text-base text-muted-foreground">
+                    {description}
+                  </p>
+                </div>
+
+                {children}
+              </div>
             </div>
-
-            {children}
           </div>
         </main>
       </div>
