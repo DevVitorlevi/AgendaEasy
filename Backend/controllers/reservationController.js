@@ -1,13 +1,24 @@
 const { Schedule, Reservation, User, Service, AuditLog } = require("../models");
 const { sendReservationConfirmationEmail } = require("../lib/mailer");
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 exports.createReservation = async (req, res) => {
-  const { scheduleId, clienteNome, clienteEmail } = req.body;
+  const { scheduleId, clienteNome } = req.body;
+  const clienteEmail =
+    typeof req.body.clienteEmail === "string"
+      ? req.body.clienteEmail.trim().toLowerCase()
+      : "";
 
   if (!scheduleId || !clienteNome || !clienteEmail) {
     return res.status(400).json({
       message: "scheduleId, clienteNome e clienteEmail são obrigatórios",
     });
+  }
+
+  if (!Number.isInteger(Number(scheduleId))) {
+    return res.status(400).json({ message: "Horário não disponível" });
   }
 
   try {
@@ -119,6 +130,10 @@ exports.getReservations = async (req, res) => {
 exports.getReservationByToken = async (req, res) => {
   const { cancelToken } = req.params;
 
+  if (!UUID_RE.test(cancelToken)) {
+    return res.status(404).json({ message: "Reserva não encontrada" });
+  }
+
   try {
     const reserva = await Reservation.findOne({
       where: { cancelToken },
@@ -149,6 +164,10 @@ exports.updateReservationByToken = async (req, res) => {
     return res
       .status(400)
       .json({ message: "Só é possível cancelar a reserva por este link" });
+  }
+
+  if (!UUID_RE.test(cancelToken)) {
+    return res.status(404).json({ message: "Reserva não encontrada" });
   }
 
   try {
