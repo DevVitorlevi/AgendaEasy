@@ -1,4 +1,4 @@
-const API = process.env.SEED_API_URL ?? "http://localhost:5000/api";
+const API = process.env.API_URL ?? "http://localhost:5000/api";
 const PASSWORD = process.env.SEED_PASSWORD;
 
 if (!PASSWORD || PASSWORD.length < 6) {
